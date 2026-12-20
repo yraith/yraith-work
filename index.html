@@ -1,0 +1,275 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yraith Property Assistant</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #10141c;
+      color: #f1f5f9;
+      font-family: Arial, sans-serif;
+    }
+
+    .container {
+      max-width: 750px;
+      margin: auto;
+    }
+
+    header {
+      padding: 25px 0;
+    }
+
+    header h1 {
+      color: #60a5fa;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: #94a3b8;
+    }
+
+    .panel {
+      background: #1e293b;
+      padding: 20px;
+      border-radius: 12px;
+      margin: 20px 0;
+    }
+
+    input, select, button {
+      width: 100%;
+      padding: 13px;
+      margin: 8px 0;
+      border-radius: 7px;
+      border: 1px solid #475569;
+      font-size: 16px;
+    }
+
+    input, select {
+      background: #0f172a;
+      color: white;
+    }
+
+    button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .stat {
+      background: #0f172a;
+      padding: 18px;
+      border-radius: 9px;
+    }
+
+    .stat p {
+      color: #94a3b8;
+      font-size: 13px;
+    }
+
+    .stat h2 {
+      font-size: 20px;
+      color: #60a5fa;
+      overflow-wrap: anywhere;
+    }
+
+    .property {
+      background: #0f172a;
+      padding: 15px;
+      margin: 12px 0;
+      border-radius: 8px;
+    }
+
+    .property h3 {
+      margin-top: 0;
+    }
+
+    .delete {
+      background: #991b1b;
+    }
+
+    footer {
+      color: #64748b;
+      text-align: center;
+      padding: 25px 0;
+      font-size: 13px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <header>
+      <h1>YRAITH.</h1>
+      <h2>Property Assistant</h2>
+      <p class="subtitle">
+        A simple tool for property research and rental comparison.
+      </p>
+    </header>
+
+    <section class="panel">
+      <h2>Property Dashboard</h2>
+
+      <div class="stats">
+        <div class="stat">
+          <p>Properties Added</p>
+          <h2 id="total">0</h2>
+        </div>
+
+        <div class="stat">
+          <p>Average Annual Rent</p>
+          <h2 id="average">₦0</h2>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Add a Property</h2>
+
+      <form id="propertyForm">
+
+        <input
+          id="location"
+          type="text"
+          placeholder="Location (e.g. Yaba, Lagos)"
+          required
+        >
+
+        <select id="type" required>
+          <option value="">Select property type</option>
+          <option>Self-contained</option>
+          <option>Mini flat</option>
+          <option>2-bedroom apartment</option>
+          <option>3-bedroom apartment</option>
+          <option>Detached house</option>
+        </select>
+
+        <input
+          id="rent"
+          type="number"
+          placeholder="Annual asking rent (₦)"
+          min="1"
+          required
+        >
+
+        <button type="submit">Add Property</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Property Records</h2>
+      <div id="propertyList">
+        <p class="subtitle">No properties added yet.</p>
+      </div>
+    </section>
+
+    <footer>
+      Yraith Property Assistant · Early Development
+    </footer>
+
+  </div>
+
+  <script>
+    const properties = [];
+
+    const form = document.getElementById("propertyForm");
+
+    const formatMoney = (amount) =>
+      new Intl.NumberFormat("en-NG", {
+        style: "currency",
+        currency: "NGN",
+        maximumFractionDigits: 0
+      }).format(amount);
+
+    form.addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      const location = document.getElementById("location").value.trim();
+      const type = document.getElementById("type").value;
+      const rent = Number(document.getElementById("rent").value);
+
+      if (!location || !type || !Number.isFinite(rent) || rent <= 0) {
+        alert("Please enter valid property details.");
+        return;
+      }
+
+      properties.push({
+        location,
+        type,
+        rent
+      });
+
+      form.reset();
+      renderProperties();
+    });
+
+    function renderProperties() {
+      const list = document.getElementById("propertyList");
+
+      const total = properties.length;
+
+      const average = total
+        ? properties.reduce((sum, p) => sum + p.rent, 0) / total
+        : 0;
+
+      document.getElementById("total").textContent = total;
+      document.getElementById("average").textContent =
+        formatMoney(average);
+
+      list.innerHTML = "";
+
+      if (!total) {
+        list.textContent = "No properties added yet.";
+        return;
+      }
+
+      properties.forEach((property, index) => {
+        const card = document.createElement("div");
+        card.className = "property";
+
+        const title = document.createElement("h3");
+        title.textContent = property.location;
+
+        const details = document.createElement("p");
+        details.textContent = property.type;
+
+        const price = document.createElement("p");
+        price.textContent = "Annual rent: " + formatMoney(property.rent);
+
+        const remove = document.createElement("button");
+        remove.className = "delete";
+        remove.textContent = "Remove property";
+
+        remove.addEventListener("click", function() {
+          properties.splice(index, 1);
+          renderProperties();
+        });
+
+        card.append(title, details, price, remove);
+        list.appendChild(card);
+      });
+    }
+  </script>
+</body>
+</html>
